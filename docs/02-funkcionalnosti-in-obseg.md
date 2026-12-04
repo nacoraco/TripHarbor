@@ -77,7 +77,7 @@ Spodaj so navedene predvidene funkcionalnosti aplikacije TripHarbor. Funkcionaln
 | 8 | Pregled mojih izletov | Uporabnik spremlja svoje prihajajoče, pretekle in odpovedane izlete. | Kasneje |
 | 9 | Čakalni seznam | Ko so mesta zapolnjena, se lahko uporabnik uvrsti na čakalni seznam. | Kasneje |
 | 10 | Samodejno sproščanje mest | Ob odpovedi udeležbe sistem ponudi prosto mesto naslednjemu uporabniku na čakalnem seznamu. | Kasneje |
-| 11 | Priljubljeni izleti | Uporabnik lahko shrani zanimive izlete za kasnejši pregled. | Kasneje |
+| 11 | Priljubljeni izleti | Uporabnik lahko shrani zanimive izlete za kasnejši pregled. | Implementirano |
 | 12 | Ocene in mnenja | Udeleženci lahko po zaključku izleta ocenijo izkušnjo in organizatorja. | Kasneje |
 | 13 | Obvestila o spremembah | Sistem uporabnika obvesti o potrditvi prijave, spremembi programa ali odpovedi izleta. | Kasneje |
 | 14 | Predvideni stroški izleta | Organizator navede okvirne stroške aktivnosti in skupni predvideni proračun. | Kasneje |

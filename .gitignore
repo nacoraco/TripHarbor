@@ -30,3 +30,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.swp
+
+# Playwright MCP artifacts
+.playwright-mcp/

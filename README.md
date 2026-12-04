@@ -126,6 +126,62 @@ npm run test:coverage
 ```
 
 
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **OpenCode** (V2). Uporabljen
+model je **DeepSeek V4.1 Flash 1017** prek ponudnika `opencode-go`; model lahko
+zamenjate v OpenCode ali z ukazom `/models`.
+
+### Zagon agenta
+
+1. Namestite [OpenCode](https://opencode.ai/) in v korenu repozitorija zaženite
+   `opencode`.
+2. OpenCode samodejno prebere `AGENTS.md`, `opencode.json` in skille v
+   `.opencode/skills/`.
+3. Preverite MCP povezavo:
+
+   ```bash
+   opencode mcp list
+   ```
+
+   Če je strežnik v stanju, ki zahteva prijavo, v OpenCode zaženite `/mcps` in
+   dokončajte prijavo. Za Playwright MCP so potrebni samo lokalni brskalnik in
+   nameščene odvisnosti; nobenih skrivnosti ni v repozitoriju.
+
+### Datoteke za agenta
+
+| Pot | Namen |
+|---|---|
+| `AGENTS.md` | ukazi, struktura, konvencije, zaščitene datoteke in varnostna pravila |
+| `opencode.json` | MCP strežnik, formatter hook in dovoljenja (`.env`, ključi, nevarni ukazi) |
+| `.opencode/skills/add-api-endpoint/SKILL.md` | postopek za novo Express pot, validacijo, avtorizacijo in teste |
+| `.opencode/skills/add-frontend-page/SKILL.md` | postopek za novo React stran, routing, API in teste |
+| `.opencode/skills/write-adr/SKILL.md` | postopek za zapis arhitekturne odločitve |
+| `scripts/lint-changed.mjs` | zažene `oxlint --fix` na urejeni datoteki (formatter hook) |
+| `docs/specs/001-priljubljeni-izleti/` | specifikacija, načrt in naloge za US-11 |
+| `docs/adr/0015-priljubljeni-izleti-locena-tabela.md` | odločitev o podatkovnem modelu priljubljenih |
+| `docs/05-uporabniske-zgodbe.md` | vir uporabniških zgodb in kriterijev sprejemljivosti |
+
+### Varnost in povratne informacije
+
+- Agent ne sme brati ali urejati `.env` datotek in zasebnih ključev; izjema so
+  `.env.example` predloge brez skrivnosti.
+- Pred spremembo migracij, Prisma sheme in `.github/workflows/` je potrebna
+  izrecna potrditev uporabnika.
+- Ukazi `rm -rf`, `git push --force`, `git reset --hard`, `git clean -f` in
+  `prisma migrate reset` so blokirani.
+- Ob vsaki spremembi TypeScript datoteke se samodejno požene `oxlint --fix`.
+- Pred oddajo mora agent zagnati `npm run lint` in `npm test` v `backend/` in
+  `frontend/`; rezultati so del istega GitHub Actions cevovoda kot prej.
+
+### Razvoj po specifikacijskem toku
+
+Za novo funkcionalnost se najprej pripravi `docs/specs/<NNN>-<ime>/spec.md`,
+nato `plan.md` in `tasks.md`. Implementacija sledi nalogam, na koncu pa se odpre
+PR z opisom uporabljenega orodja, modela, ročnih posegov in uporabljenih
+skillov. Za US-11 so bili uporabljeni skilli `add-api-endpoint`,
+`add-frontend-page` in `write-adr`.
+
 ## Dokumentacija
 
 Projektna dokumentacija je shranjena v direktoriju [`docs/`](docs/).
@@ -137,6 +193,7 @@ Projektna dokumentacija je shranjena v direktoriju [`docs/`](docs/).
 - [Uporabniške zgodbe](docs/05-uporabniske-zgodbe.md)
 - [Wireframes](docs/06-wireframes.md)
 - [Arhitekturne odločitve (ADR)](docs/adr/)
+- [Specifikacija 001 – Priljubljeni izleti](docs/specs/001-priljubljeni-izleti/spec.md)
 
 ## Struktura projekta
 

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@latest",
+          "--headless",
+          "--browser",
+          "chrome",
+          "--isolated"
+        ],
+        "cwd": ".",
+        "timeout": {
+          "startup": 120000,
+          "catalog": 60000
+        }
+      }
+    }
+  },
+  "formatter": {
+    "oxlint-fix": {
+      "command": ["node", "scripts/lint-changed.mjs", "$FILE"],
+      "extensions": [".ts", ".tsx"]
+    }
+  },
+  "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*.p12", "effect": "deny" },
+    { "action": "read", "resource": "*.pfx", "effect": "deny" },
+    { "action": "read", "resource": "**/id_rsa*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "backend/prisma/migrations/*", "effect": "ask" },
+    { "action": "edit", "resource": "backend/prisma/schema.prisma", "effect": "ask" },
+    { "action": "edit", "resource": ".github/workflows/*", "effect": "ask" },
+    { "action": "edit", "resource": "package-lock.json", "effect": "ask" },
+    { "action": "edit", "resource": "backend/package-lock.json", "effect": "ask" },
+    { "action": "edit", "resource": "frontend/package-lock.json", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
+    { "action": "shell", "resource": "Remove-Item * -Recurse -Force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean -*", "effect": "deny" },
+    { "action": "shell", "resource": "*prisma migrate reset*", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" }
+  ]
+}
