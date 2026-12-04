@@ -12,6 +12,7 @@ const password = 'Password123!'
 let userSequence = 0
 
 async function cleanDatabase() {
+  await prisma.favorite.deleteMany()
   await prisma.organizerRequest.deleteMany()
   await prisma.registration.deleteMany()
   await prisma.tripActivity.deleteMany()
@@ -415,5 +416,112 @@ describe('admin approval', () => {
       .send({ decision: 'REJECT' })
 
     expect(response.status).toBe(400)
+  })
+})
+
+describe('favorite trips', () => {
+  it('adds, lists, checks and removes a favorite trip', async () => {
+    const organizer = await createUser('ORGANIZER')
+    const participant = await createUser('PARTICIPANT')
+    const destination = await createDestination()
+    const trip = await createTrip(organizer.id, destination.id)
+
+    const add = await request(app)
+      .post(`/api/trips/${trip.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(add.status).toBe(201)
+    expect(add.body.data.tripId).toBe(trip.id)
+
+    const status = await request(app)
+      .get(`/api/trips/${trip.id}/favorites/me`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(status.status).toBe(200)
+    expect(status.body.data.favorited).toBe(true)
+
+    const list = await request(app)
+      .get('/api/users/me/favorites')
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(list.status).toBe(200)
+    expect(list.body.data).toHaveLength(1)
+    expect(list.body.data[0].trip.title).toBe(trip.title)
+
+    const duplicate = await request(app)
+      .post(`/api/trips/${trip.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(duplicate.status).toBe(409)
+
+    const remove = await request(app)
+      .delete(`/api/trips/${trip.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(remove.status).toBe(200)
+
+    const emptyList = await request(app)
+      .get('/api/users/me/favorites')
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(emptyList.body.data).toHaveLength(0)
+
+    const removeAgain = await request(app)
+      .delete(`/api/trips/${trip.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(removeAgain.status).toBe(200)
+  })
+
+  it('does not expose favorites of another user', async () => {
+    const organizer = await createUser('ORGANIZER')
+    const first = await createUser('PARTICIPANT')
+    const second = await createUser('PARTICIPANT')
+    const destination = await createDestination()
+    const trip = await createTrip(organizer.id, destination.id)
+
+    await request(app)
+      .post(`/api/trips/${trip.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(first)}`)
+
+    const list = await request(app)
+      .get('/api/users/me/favorites')
+      .set('Authorization', `Bearer ${authToken(second)}`)
+
+    expect(list.status).toBe(200)
+    expect(list.body.data).toHaveLength(0)
+  })
+
+  it('rejects unpublished trips and unauthenticated access', async () => {
+    const organizer = await createUser('ORGANIZER')
+    const participant = await createUser('PARTICIPANT')
+    const destination = await createDestination()
+    const draft = await createTrip(organizer.id, destination.id, {
+      status: 'DRAFT',
+    })
+
+    const addDraft = await request(app)
+      .post(`/api/trips/${draft.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(addDraft.status).toBe(404)
+
+    const statusDraft = await request(app)
+      .get(`/api/trips/${draft.id}/favorites/me`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(statusDraft.status).toBe(404)
+
+    const unauthenticated = await request(app)
+      .post(`/api/trips/${draft.id}/favorites`)
+
+    expect(unauthenticated.status).toBe(401)
+
+    const admin = await createUser('ADMIN')
+    const adminAdd = await request(app)
+      .post(`/api/trips/${draft.id}/favorites`)
+      .set('Authorization', `Bearer ${authToken(admin)}`)
+
+    expect(adminAdd.status).toBe(403)
   })
 })

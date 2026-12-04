@@ -20,3 +20,4 @@ Za novo odločitev se uporabi [predlogo](adr-template.md). Če se odločitev spr
 - [0012 – MapLibre GL JS, OpenFreeMap in Nominatim za zemljevid](0012-maplibre-openfreemap-nominatim.md)
 - [0013 – REST API in JSON za komunikacijo](0013-rest-json.md)
 - [0014 – Docker Compose za lokalni PostgreSQL](0014-docker-compose.md)
+- [0015 – Priljubljeni izleti v ločeni tabeli](0015-priljubljeni-izleti-locena-tabela.md)

@@ -25,6 +25,10 @@ const links = [
     ? [{ to: '/my-trips', label: 'My Trips' }]
     : []),
 
+  ...(user && user.role !== 'ADMIN'
+    ? [{ to: '/favorites', label: 'Favorites' }]
+    : []),
+
   ...(user?.role === 'ORGANIZER'
     ? [{ to: '/organizer', label: 'Dashboard' }]
     : []),

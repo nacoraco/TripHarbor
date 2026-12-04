@@ -156,7 +156,7 @@ Naslednje zgodbe opisujejo načrtovane nadgradnje in **niso del obvezne implemen
 
 - **Povezana funkcionalnost:** F-11 – Priljubljeni izleti
 - **Uporabniška vloga:** Udeleženec
-- **Obseg:** Kasneje
+- **Obseg:** Implementirano (glej `docs/specs/001-priljubljeni-izleti/`)
 - **Uporabniška zgodba:** *Kot udeleženec želim shraniti zanimive izlete med priljubljene, da jih lahko pozneje hitro ponovno najdem.*
 
 **Kriteriji sprejemljivosti:**
@@ -236,7 +236,7 @@ Naslednje zgodbe opisujejo načrtovane nadgradnje in **niso del obvezne implemen
 | US-08 | F-08 – Pregled mojih izletov | Udeleženec | Kasneje |
 | US-09 | F-09 – Čakalni seznam | Udeleženec | Kasneje |
 | US-10 | F-10 – Samodejno sproščanje mest | Udeleženec | Kasneje |
-| US-11 | F-11 – Priljubljeni izleti | Udeleženec | Kasneje |
+| US-11 | F-11 – Priljubljeni izleti | Udeleženec | **Implementirano** |
 | US-12 | F-12 – Ocene in mnenja | Udeleženec | Kasneje |
 | US-13 | F-13 – Obvestila o spremembah | Udeleženec | Kasneje |
 | US-14 | F-14 – Predvideni stroški izleta | Organizator | Kasneje |
