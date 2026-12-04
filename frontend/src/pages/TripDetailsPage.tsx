@@ -21,6 +21,7 @@ import {
   type TripRegistration,
 } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import FavoriteButton from '../components/FavoriteButton'
 
 function formatDate(date: string) {
   return new Intl.DateTimeFormat('en-US', {
@@ -357,6 +358,10 @@ const hasActiveRegistration =
             <h2 className="text-xl font-extrabold text-slate-900">
               Join This Adventure
             </h2>
+
+            <div className="mt-4">
+              <FavoriteButton tripId={trip.id} />
+            </div>
 
             <div className="mt-6 flex items-center gap-3 rounded-2xl bg-teal-50 p-4">
               <Users size={25} className="text-teal-700" />

@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  addTripFavorite,
   getAdminStats,
+  getMyFavorites,
   getMyTrips,
   getTripById,
+  getTripFavoriteStatus,
   getTrips,
   joinTrip,
   login,
   register,
+  removeTripFavorite,
 } from '../src/services/api'
 
 function mockFetch(data: unknown, ok = true, status = 200) {
@@ -154,5 +158,52 @@ describe('API client', () => {
 
     expect(String(url)).toContain('/api/admin/stats')
     expect(options.headers.Authorization).toBe('Bearer admin-token')
+  })
+
+  it('requires a token for favorite trips', () => {
+    expect(() => getMyFavorites()).toThrow('Please log in')
+  })
+
+  it('loads favorite trips with the current token', async () => {
+    sessionStorage.setItem('tripharbor_token', 'stored-token')
+    const fetchMock = mockFetch({ data: [] })
+
+    await getMyFavorites()
+
+    const [url, options] = fetchMock.mock.calls[0]
+
+    expect(String(url)).toContain('/api/users/me/favorites')
+    expect(options.headers.Authorization).toBe('Bearer stored-token')
+  })
+
+  it('loads the favorite status for a trip', async () => {
+    sessionStorage.setItem('tripharbor_token', 'stored-token')
+    const fetchMock = mockFetch({ data: { favorited: true } })
+
+    await getTripFavoriteStatus('trip/1')
+
+    const [url, options] = fetchMock.mock.calls[0]
+
+    expect(String(url)).toContain('/api/trips/trip%2F1/favorites/me')
+    expect(options.headers.Authorization).toBe('Bearer stored-token')
+  })
+
+  it('adds and removes a favorite trip', async () => {
+    sessionStorage.setItem('tripharbor_token', 'stored-token')
+    const fetchMock = mockFetch({ message: 'ok' })
+
+    await addTripFavorite('trip-1')
+    await removeTripFavorite('trip-1')
+
+    const [addUrl, addOptions] = fetchMock.mock.calls[0]
+    const [removeUrl, removeOptions] = fetchMock.mock.calls[1]
+
+    expect(String(addUrl)).toContain('/api/trips/trip-1/favorites')
+    expect(addOptions.method).toBe('POST')
+    expect(addOptions.headers.Authorization).toBe('Bearer stored-token')
+
+    expect(String(removeUrl)).toContain('/api/trips/trip-1/favorites')
+    expect(removeOptions.method).toBe('DELETE')
+    expect(removeOptions.headers.Authorization).toBe('Bearer stored-token')
   })
 })

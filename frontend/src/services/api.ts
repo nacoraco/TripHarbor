@@ -1068,3 +1068,85 @@ export function cancelOrganizerTrip(tripId: string, reason: string) {
     body: JSON.stringify({ reason }),
   })
 }
+
+// ==========================================
+// FAVORITES
+// ==========================================
+
+export interface FavoriteTrip {
+  id: string
+  createdAt: string
+  trip: {
+    id: string
+    title: string
+    description: string
+    coverUrl: string | null
+    category: string
+    difficulty: string
+    startDate: string
+    endDate: string
+    meetingPoint: string
+    status: TripStatus
+    destination: {
+      id: string
+      name: string
+      country: string
+    }
+    organizer: {
+      id: string
+      firstName: string
+      lastName: string
+    }
+  }
+}
+
+function favoriteAuthHeaders() {
+  const token = sessionStorage.getItem('tripharbor_token')
+
+  if (!token) {
+    throw new Error('Please log in to manage favorites.')
+  }
+
+  return {
+    Authorization: `Bearer ${token}`,
+  }
+}
+
+export function getMyFavorites() {
+  return apiRequest<{ data: FavoriteTrip[] }>('/api/users/me/favorites', {
+    headers: favoriteAuthHeaders(),
+  })
+}
+
+export function getTripFavoriteStatus(tripId: string) {
+  return apiRequest<{ data: { favorited: boolean } }>(
+    `/api/trips/${encodeURIComponent(tripId)}/favorites/me`,
+    {
+      headers: favoriteAuthHeaders(),
+    }
+  )
+}
+
+export function addTripFavorite(tripId: string) {
+  return apiRequest<{
+    message: string
+    data: {
+      id: string
+      tripId: string
+      createdAt: string
+    }
+  }>(`/api/trips/${encodeURIComponent(tripId)}/favorites`, {
+    method: 'POST',
+    headers: favoriteAuthHeaders(),
+  })
+}
+
+export function removeTripFavorite(tripId: string) {
+  return apiRequest<{ message: string }>(
+    `/api/trips/${encodeURIComponent(tripId)}/favorites`,
+    {
+      method: 'DELETE',
+      headers: favoriteAuthHeaders(),
+    }
+  )
+}

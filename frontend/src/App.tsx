@@ -13,6 +13,7 @@ import OrganizerDashboard from './pages/OrganizerDashboard'
 import CreateTripPage from './pages/CreateTripPage'
 import TripRegistrationsPage from './pages/TripRegistrationsPage'
 import MyTripsPage from './pages/MyTripsPage'
+import FavoritesPage from './pages/FavoritesPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminOverviewPage from './pages/AdminOverviewPage'
 import AdminTripApprovalsPage from './pages/AdminTripApprovalsPage'
@@ -44,6 +45,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRoles={['PARTICIPANT', 'ORGANIZER', 'ADMIN']}>
               <MyTripsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/favorites"
+          element={
+            <ProtectedRoute allowedRoles={['PARTICIPANT', 'ORGANIZER']}>
+              <FavoritesPage />
             </ProtectedRoute>
           }
         />
