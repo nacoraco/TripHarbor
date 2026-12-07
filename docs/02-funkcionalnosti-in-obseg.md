@@ -80,7 +80,7 @@ Spodaj so navedene predvidene funkcionalnosti aplikacije TripHarbor. Funkcionaln
 | 11 | Priljubljeni izleti | Uporabnik lahko shrani zanimive izlete za kasnejši pregled. | Implementirano |
 | 12 | Ocene in mnenja | Udeleženci lahko po zaključku izleta ocenijo izkušnjo in organizatorja. | Kasneje |
 | 13 | Obvestila o spremembah | Sistem uporabnika obvesti o potrditvi prijave, spremembi programa ali odpovedi izleta. | Kasneje |
-| 14 | Predvideni stroški izleta | Organizator navede okvirne stroške aktivnosti in skupni predvideni proračun. | Kasneje |
+| 14 | Predvideni stroški izleta | Organizator navede okvirne stroške aktivnosti in skupni predvideni proračun. | Implementirano |
 | 15 | Odpoved izleta | Organizator lahko odpove izlet, sistem pa posodobi njegov status in povezane prijave. | Kasneje |
 
 Poleg navedenih vsebinskih funkcionalnosti bo aplikacija omogočala tudi registracijo, prijavo, odjavo, osnovno upravljanje uporabniškega profila in preverjanje pravic glede na uporabniško vlogo.
