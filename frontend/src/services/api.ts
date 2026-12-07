@@ -1150,3 +1150,76 @@ export function removeTripFavorite(tripId: string) {
     }
   )
 }
+
+// ==========================================
+// TRIP EXPENSES
+// ==========================================
+
+export interface TripExpense {
+  id: string
+  tripId: string
+  description: string
+  amount: number
+  currency: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TripExpenseTotals {
+  currency: string
+  total: number
+}
+
+export interface TripExpenseInput {
+  description: string
+  amount: number
+  currency: string
+}
+
+export function getTripExpenses(tripId: string) {
+  return apiRequest<{
+    data: {
+      expenses: TripExpense[]
+      totals: TripExpenseTotals[]
+    }
+  }>(`/api/trips/${encodeURIComponent(tripId)}/expenses`)
+}
+
+export function createTripExpense(
+  tripId: string,
+  data: TripExpenseInput
+) {
+  return apiRequest<{ message: string; data: TripExpense }>(
+    `/api/trips/${encodeURIComponent(tripId)}/expenses`,
+    {
+      method: 'POST',
+      headers: activityAuthHeaders(),
+      body: JSON.stringify(data),
+    }
+  )
+}
+
+export function updateTripExpense(
+  tripId: string,
+  expenseId: string,
+  data: Partial<TripExpenseInput>
+) {
+  return apiRequest<{ message: string; data: TripExpense }>(
+    `/api/trips/${encodeURIComponent(tripId)}/expenses/${encodeURIComponent(expenseId)}`,
+    {
+      method: 'PATCH',
+      headers: activityAuthHeaders(),
+      body: JSON.stringify(data),
+    }
+  )
+}
+
+export function deleteTripExpense(tripId: string, expenseId: string) {
+  return apiRequest<{ message: string }>(
+    `/api/trips/${encodeURIComponent(tripId)}/expenses/${encodeURIComponent(expenseId)}`,
+    {
+      method: 'DELETE',
+      headers: activityAuthHeaders(),
+    }
+  )
+}

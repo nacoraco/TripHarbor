@@ -22,6 +22,7 @@ import {
 } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import FavoriteButton from '../components/FavoriteButton'
+import TripExpenses from '../components/TripExpenses'
 
 function formatDate(date: string) {
   return new Intl.DateTimeFormat('en-US', {
@@ -301,6 +302,13 @@ const hasActiveRegistration =
               </div>
             </div>
           </div>
+
+          <TripExpenses
+            tripId={trip.id}
+            canManage={
+              user?.role === 'ORGANIZER' && user.id === trip.organizer.id
+            }
+          />
 
           <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
             <div className="flex items-center gap-3">

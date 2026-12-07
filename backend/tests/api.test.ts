@@ -12,6 +12,7 @@ const password = 'Password123!'
 let userSequence = 0
 
 async function cleanDatabase() {
+  await prisma.tripExpense.deleteMany()
   await prisma.favorite.deleteMany()
   await prisma.organizerRequest.deleteMany()
   await prisma.registration.deleteMany()
@@ -416,6 +417,186 @@ describe('admin approval', () => {
       .send({ decision: 'REJECT' })
 
     expect(response.status).toBe(400)
+  })
+})
+
+describe('trip expenses', () => {
+  it('adds, groups, updates and removes estimated costs', async () => {
+    const organizer = await createUser('ORGANIZER')
+    const participant = await createUser('PARTICIPANT')
+    const destination = await createDestination()
+    const trip = await createTrip(organizer.id, destination.id)
+
+    const bus = await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus', amount: 100.5, currency: 'eur' })
+
+    expect(bus.status).toBe(201)
+    expect(bus.body.data.amount).toBe(100.5)
+    expect(bus.body.data.currency).toBe('EUR')
+
+    await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Food', amount: 49.5, currency: 'EUR' })
+
+    const museum = await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Museum', amount: 20, currency: 'USD' })
+
+    expect(museum.status).toBe(201)
+
+    const read = await request(app).get(`/api/trips/${trip.id}/expenses`)
+
+    expect(read.status).toBe(200)
+    expect(read.body.data.expenses).toHaveLength(3)
+
+    const totals = read.body.data.totals as {
+      currency: string
+      total: number
+    }[]
+
+    expect(totals.find((item) => item.currency === 'EUR')?.total).toBe(150)
+    expect(totals.find((item) => item.currency === 'USD')?.total).toBe(20)
+
+    const update = await request(app)
+      .patch(`/api/trips/${trip.id}/expenses/${bus.body.data.id}`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus tickets', amount: 120.5 })
+
+    expect(update.status).toBe(200)
+    expect(update.body.data.description).toBe('Bus tickets')
+
+    const afterUpdate = await request(app).get(
+      `/api/trips/${trip.id}/expenses`
+    )
+
+    expect(
+      (afterUpdate.body.data.totals as { currency: string; total: number }[])
+        .find((item) => item.currency === 'EUR')?.total
+    ).toBe(170)
+
+    const remove = await request(app)
+      .delete(`/api/trips/${trip.id}/expenses/${museum.body.data.id}`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+
+    expect(remove.status).toBe(200)
+
+    const afterRemove = await request(app).get(
+      `/api/trips/${trip.id}/expenses`
+    )
+
+    expect(afterRemove.body.data.expenses).toHaveLength(2)
+    expect(
+      (afterRemove.body.data.totals as { currency: string }[]).find(
+        (item) => item.currency === 'USD'
+      )
+    ).toBeUndefined()
+
+    const participantRead = await request(app)
+      .get(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+
+    expect(participantRead.status).toBe(200)
+  })
+
+  it('blocks non-owners and participants from managing expenses', async () => {
+    const owner = await createUser('ORGANIZER')
+    const other = await createUser('ORGANIZER')
+    const participant = await createUser('PARTICIPANT')
+    const destination = await createDestination()
+    const trip = await createTrip(owner.id, destination.id)
+
+    const create = await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(owner)}`)
+      .send({ description: 'Bus', amount: 50, currency: 'EUR' })
+
+    const expenseId = create.body.data.id
+
+    const participantCreate = await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(participant)}`)
+      .send({ description: 'Food', amount: 10, currency: 'EUR' })
+
+    expect(participantCreate.status).toBe(403)
+
+    const otherCreate = await request(app)
+      .post(`/api/trips/${trip.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(other)}`)
+      .send({ description: 'Food', amount: 10, currency: 'EUR' })
+
+    expect(otherCreate.status).toBe(403)
+
+    const otherUpdate = await request(app)
+      .patch(`/api/trips/${trip.id}/expenses/${expenseId}`)
+      .set('Authorization', `Bearer ${authToken(other)}`)
+      .send({ amount: 60 })
+
+    expect(otherUpdate.status).toBe(403)
+
+    const otherDelete = await request(app)
+      .delete(`/api/trips/${trip.id}/expenses/${expenseId}`)
+      .set('Authorization', `Bearer ${authToken(other)}`)
+
+    expect(otherDelete.status).toBe(403)
+  })
+
+  it('validates expenses and hides unpublished trips', async () => {
+    const organizer = await createUser('ORGANIZER')
+    const destination = await createDestination()
+    const draft = await createTrip(organizer.id, destination.id, {
+      status: 'DRAFT',
+    })
+
+    const invalidAmount = await request(app)
+      .post(`/api/trips/${draft.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus', amount: -5, currency: 'EUR' })
+
+    expect(invalidAmount.status).toBe(400)
+
+    const zeroAmount = await request(app)
+      .post(`/api/trips/${draft.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus', amount: 0, currency: 'EUR' })
+
+    expect(zeroAmount.status).toBe(400)
+
+    const invalidCurrency = await request(app)
+      .post(`/api/trips/${draft.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus', amount: 10, currency: 'EURO' })
+
+    expect(invalidCurrency.status).toBe(400)
+
+    const tooManyDecimals = await request(app)
+      .post(`/api/trips/${draft.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: 'Bus', amount: 10.123, currency: 'EUR' })
+
+    expect(tooManyDecimals.status).toBe(400)
+
+    const emptyDescription = await request(app)
+      .post(`/api/trips/${draft.id}/expenses`)
+      .set('Authorization', `Bearer ${authToken(organizer)}`)
+      .send({ description: '   ', amount: 10, currency: 'EUR' })
+
+    expect(emptyDescription.status).toBe(400)
+
+    const publicRead = await request(app).get(
+      `/api/trips/${draft.id}/expenses`
+    )
+
+    expect(publicRead.status).toBe(404)
+
+    const missingTrip = await request(app).get(
+      '/api/trips/00000000-0000-4000-8000-000000000000/expenses'
+    )
+
+    expect(missingTrip.status).toBe(404)
   })
 })
 
