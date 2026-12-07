@@ -144,9 +144,11 @@ zamenjate v OpenCode ali z ukazom `/models`.
    opencode mcp list
    ```
 
-   Če je strežnik v stanju, ki zahteva prijavo, v OpenCode zaženite `/mcps` in
-   dokončajte prijavo. Za Playwright MCP so potrebni samo lokalni brskalnik in
-   nameščene odvisnosti; nobenih skrivnosti ni v repozitoriju.
+   Uspešen izpis vsebuje `browse connected`, `playwright connected` in
+   `tripharbor connected`. Za `tripharbor` so potrebne poverilnice agentskega
+   računa v `mcp-server/.env` (gitignored); podrobnosti so v
+   [`mcp-server/README.md`](mcp-server/README.md). Za Playwright MCP so potrebni
+   samo lokalni brskalnik in nameščene odvisnosti.
 
 ### Datoteke za agenta
 
@@ -157,7 +159,10 @@ zamenjate v OpenCode ali z ukazom `/models`.
 | `.opencode/skills/add-api-endpoint/SKILL.md` | postopek za novo Express pot, validacijo, avtorizacijo in teste |
 | `.opencode/skills/add-frontend-page/SKILL.md` | postopek za novo React stran, routing, API in teste |
 | `.opencode/skills/write-adr/SKILL.md` | postopek za zapis arhitekturne odločitve |
+| `.opencode/skills/tripharbor-mcp/SKILL.md` | postopek za uporabo MCP strežnika `tripharbor` |
 | `scripts/lint-changed.mjs` | zažene `oxlint --fix` na urejeni datoteki (formatter hook) |
+| `mcp-server/` | MCP strežnik z orodji in virom za dostop do API-ja |
+| `mcp-server/README.md` | zagon, orodja, vir, primer uporabe in varnost |
 | `docs/specs/001-priljubljeni-izleti/` | specifikacija, načrt in naloge za US-11 |
 | `docs/specs/002-predvideni-stroski-izleta/` | specifikacija, načrt in naloge za US-14 |
 | `docs/adr/0015-priljubljeni-izleti-locena-tabela.md` | odločitev o podatkovnem modelu priljubljenih |
@@ -173,16 +178,36 @@ zamenjate v OpenCode ali z ukazom `/models`.
 - Ukazi `rm -rf`, `git push --force`, `git reset --hard`, `git clean -f` in
   `prisma migrate reset` so blokirani.
 - Ob vsaki spremembi TypeScript datoteke se samodejno požene `oxlint --fix`.
-- Pred oddajo mora agent zagnati `npm run lint` in `npm test` v `backend/` in
-  `frontend/`; rezultati so del istega GitHub Actions cevovoda kot prej.
+- Pred oddajo mora agent zagnati `npm run lint` in `npm test` v `backend/`,
+  `frontend/` in `mcp-server/`; rezultati so del istega GitHub Actions cevovoda
+  kot prej.
 
 ### Razvoj po specifikacijskem toku
 
 Za novo funkcionalnost se najprej pripravi `docs/specs/<NNN>-<ime>/spec.md`,
 nato `plan.md` in `tasks.md`. Implementacija sledi nalogam, na koncu pa se odpre
 PR z opisom uporabljenega orodja, modela, ročnih posegov in uporabljenih
-skillov. Za US-11 so bili uporabljeni skilli `add-api-endpoint`,
+skillov. Za US-11 in US-14 so bili uporabljeni skilli `add-api-endpoint`,
 `add-frontend-page` in `write-adr`.
+
+### MCP strežnik TripHarbor
+
+V `mcp-server/` je ločen MCP strežnik, ki ga OpenCode zažene prek stdio
+transporta. Strežnik se prijavi z lastnim agentskim računom in kliče obstoječi
+REST API. Ponuja sedem orodij (branje izletov, podrobnosti, stroškov,
+priljubljenih in prijav ter dodajanje/odstranjevanje priljubljenih) in vir
+`tripharbor://data-model`.
+
+```bash
+cd mcp-server
+npm ci
+cp .env.example .env   # vnesite URL API-ja in poverilnice agentskega računa
+npm run build
+opencode mcp list      # pričakovan izpis: tripharbor connected
+```
+
+Podrobnosti, tabela orodij in primer uporabe z agentom so v
+[`mcp-server/README.md`](mcp-server/README.md).
 
 ## Dokumentacija
 
@@ -208,5 +233,9 @@ Projektna dokumentacija je shranjena v direktoriju [`docs/`](docs/).
   - `src/routes/` – definicije API-poti
   - `prisma/` – podatkovni model in migracije podatkovne baze
   - `scripts/` – pomožne skripte za upravljanje aplikacije
+- `mcp-server/` – MCP strežnik za dostop agenta do aplikacije
+  - `src/` – orodja, API odjemalec in konfiguracija
+  - `resources/` – statični vir s podatkovnim modelom
+  - `tests/` – stdio smoke test
 - `docs/` – projektna dokumentacija
   - `adr/` – zapisi arhitekturnih odločitev
