@@ -9,6 +9,7 @@ Sestavljata jo ločena frontend in backend aplikacija ter PostgreSQL baza.
 
 - `frontend/` – React 19, TypeScript, Vite, Tailwind CSS, React Router
 - `backend/` – Node.js, Express 5, TypeScript, Prisma ORM, PostgreSQL
+- `mcp-server/` – uradni MCP TypeScript SDK, orodja in vir za dostop do API-ja
 - `docs/` – projektna dokumentacija, ADR-ji, wireframes in specifikacije
 - `.github/workflows/ci-cd.yml` – lint, build, test in deploy cevovod
 
@@ -36,6 +37,9 @@ npm run dev                   # http://localhost:5173
 Za teste backend potrebuje še `TEST_DATABASE_URL` (glej
 `backend/tests/test-env.ts`); testna baza se ustvari in migrira samodejno.
 
+MCP strežnik: `cd mcp-server && npm ci && npm run lint && npm test` (test
+najprej zgradi `dist/`). Poverilnice so v `mcp-server/.env` (gitignored).
+
 ## Lint, testi in build
 
 ```bash
@@ -52,7 +56,7 @@ npm run build
 ```
 
 **Pravilo:** pred vsako oddajo spremembe (commit/PR) poženi `lint` in teste v
-obeh paketih. Če si spreminjal Prismo, pred tem zaženi `npx prisma generate`.
+vseh paketih. Če si spreminjal Prismo, pred tem zaženi `npx prisma generate`.
 Če sprememba vpliva na build, zaženi še `npm run build`. Če ukaza ne moreš
 izvesti (npr. ni baze), tega ne skrivaj – napiši, kaj ni bilo preverjeno.
 
@@ -122,6 +126,8 @@ izvajaj `prisma migrate reset` ali `git push --force`.
 - Če je ukaz blokiran, ne obhajaj omejitve; vprašaj uporabnika.
 - MCP strežnik `playwright` je namenjen preverjanju UI. Zaženi `opencode mcp
   list`; če strežnik ni povezan, to zapiši v PR in ne trdi, da je bil preverjen.
+- MCP strežnik `tripharbor` kliče API s posebnim agentskim računom. Poverilnice
+  so samo v `mcp-server/.env` ali okoljskih spremenljivkah; ne commitaj jih.
 - Skrivnosti (GitHub token, gesla, API ključi) naj bodo v okoljskih
   spremenljivkah, nikoli v `opencode.json` ali committanih datotekah.
 
@@ -131,7 +137,9 @@ Pred ponavljajočim se postopkom naloži ustrezen skill iz `.opencode/skills/`:
 
 - `add-api-endpoint` – nova API pot, validacija, avtorizacija in testi,
 - `add-frontend-page` – nova stran/komponenta, routing in API integracija,
-- `write-adr` – zapis arhitekturne odločitve.
+- `write-adr` – zapis arhitekturne odločitve,
+- `tripharbor-mcp` – iskanje izletov, podrobnosti, priljubljeni in prijave
+  prek MCP strežnika `tripharbor`.
 
 ## PR
 
