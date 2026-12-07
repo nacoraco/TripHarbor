@@ -102,6 +102,28 @@ Entiteta `registrations` povezuje uporabnike in izlete. Posamezen uporabnik se l
 
 Kombinacija polj `trip_id` in `user_id` bo enolična, kar preprečuje podvojene prijave istega uporabnika na isti izlet.
 
+### 6. Trip_expenses – predvideni stroški izleta
+
+Entiteta `trip_expenses` hrani okvirne stroškovne postavke posameznega izleta.
+
+| Polje | Podatkovni tip | Opis |
+|---|---|---|
+| id | UUID, PK | Enolični identifikator postavke |
+| trip_id | UUID, FK | Povezava na izlet (`trips.id`) |
+| description | VARCHAR(120) | Opis postavke (npr. prevoz, nastanitev) |
+| amount | DECIMAL(10,2) | Pozitiven znesek postavke |
+| currency | VARCHAR(3) | Trimestna koda valute (npr. EUR) |
+| created_at | TIMESTAMPTZ | Datum nastanka zapisa |
+| updated_at | TIMESTAMPTZ | Datum zadnje spremembe |
+
+Vsota se izračuna po posamezni valuti; zneski različnih valut se ne pretvarjajo.
+Postavke lahko ureja samo organizator lastnik izleta.
+
+### 7. Favorites – priljubljeni izleti
+
+Entiteta `favorites` povezuje uporabnika z objavljenim izletom, ki ga je shranil.
+Kombinacija `user_id` in `trip_id` je enolična.
+
 ## 3.3 Povezave med entitetami
 
 | Povezava | Kardinalnost | Opis |
@@ -112,6 +134,8 @@ Kombinacija polj `trip_id` in `user_id` bo enolična, kar preprečuje podvojene 
 | Users → Registrations | 1 : N | En uporabnik lahko odda več prijav. |
 | Trips → Registrations | 1 : N | En izlet lahko prejme več prijav. |
 | Users ↔ Trips (prek Registrations) | M : N | Več uporabnikov se lahko prijavi na več izletov. |
+| Trips → Trip_expenses | 1 : N | En izlet ima lahko več stroškovnih postavk. |
+| Users ↔ Trips (prek Favorites) | M : N | Uporabnik shrani več izletov med priljubljene. |
 
 ## 3.4 Osnutek podatkovnega modela
 
@@ -202,10 +226,9 @@ Za pravilno delovanje sistema bodo upoštevana naslednja pravila:
 
 Podatkovni model bo mogoče kasneje razširiti z dodatnimi entitetami:
 
-- `favorites` – shranjeni priljubljeni izleti,
 - `reviews` – ocene in mnenja udeležencev,
 - `notifications` – sistemska obvestila,
-- `waitlist_entries` – čakalni seznam za zapolnjene izlete,
-- `trip_expenses` – predvideni stroški izleta.
+- `waitlist_entries` – čakalni seznam za zapolnjene izlete.
 
-Te entitete niso potrebne za osnovno različico aplikacije in jih bo mogoče dodati v kasnejših fazah razvoja.
+`favorites` in `trip_expenses` sta že vključena v model; preostale entitete bodo
+dodane v kasnejših fazah razvoja.

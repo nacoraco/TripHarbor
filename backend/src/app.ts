@@ -16,6 +16,7 @@ import {
 } from './routes/organizer-requests.routes.js'
 import { adminManagementRouter } from './routes/admin-management.routes.js'
 import { favoritesRouter } from './routes/favorites.routes.js'
+import { expensesRouter } from './routes/expenses.routes.js'
 
 export const app = express()
 
@@ -37,6 +38,7 @@ app.use('/api/destinations', destinationsRouter)
 app.use('/api/trips', registrationsRouter)
 app.use('/api', myTripsRouter)
 app.use('/api', favoritesRouter)
+app.use('/api/trips', expensesRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/organizer-requests', organizerRequestsRouter)
 app.use('/api/admin/organizer-requests', adminOrganizerRequestsRouter)

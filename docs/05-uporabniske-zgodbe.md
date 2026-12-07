@@ -198,7 +198,7 @@ Naslednje zgodbe opisujejo načrtovane nadgradnje in **niso del obvezne implemen
 
 - **Povezana funkcionalnost:** F-14 – Predvideni stroški izleta
 - **Uporabniška vloga:** Organizator
-- **Obseg:** Kasneje
+- **Obseg:** Implementirano (glej `docs/specs/002-predvideni-stroski-izleta/`)
 - **Uporabniška zgodba:** *Kot organizator želim navesti predvidene stroške aktivnosti in skupni proračun izleta, da udeleženci pred prijavo poznajo okvirne stroške.*
 
 **Kriteriji sprejemljivosti:**
@@ -239,7 +239,7 @@ Naslednje zgodbe opisujejo načrtovane nadgradnje in **niso del obvezne implemen
 | US-11 | F-11 – Priljubljeni izleti | Udeleženec | **Implementirano** |
 | US-12 | F-12 – Ocene in mnenja | Udeleženec | Kasneje |
 | US-13 | F-13 – Obvestila o spremembah | Udeleženec | Kasneje |
-| US-14 | F-14 – Predvideni stroški izleta | Organizator | Kasneje |
+| US-14 | F-14 – Predvideni stroški izleta | Organizator | **Implementirano** |
 | US-15 | F-15 – Odpoved izleta | Organizator | Kasneje |
 
 ## 5.5 Upoštevanje načel INVEST

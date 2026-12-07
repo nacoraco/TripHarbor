@@ -159,7 +159,9 @@ zamenjate v OpenCode ali z ukazom `/models`.
 | `.opencode/skills/write-adr/SKILL.md` | postopek za zapis arhitekturne odločitve |
 | `scripts/lint-changed.mjs` | zažene `oxlint --fix` na urejeni datoteki (formatter hook) |
 | `docs/specs/001-priljubljeni-izleti/` | specifikacija, načrt in naloge za US-11 |
+| `docs/specs/002-predvideni-stroski-izleta/` | specifikacija, načrt in naloge za US-14 |
 | `docs/adr/0015-priljubljeni-izleti-locena-tabela.md` | odločitev o podatkovnem modelu priljubljenih |
+| `docs/adr/0016-predvideni-stroski-locena-tabela.md` | odločitev o podatkovnem modelu stroškov |
 | `docs/05-uporabniske-zgodbe.md` | vir uporabniških zgodb in kriterijev sprejemljivosti |
 
 ### Varnost in povratne informacije
@@ -194,6 +196,7 @@ Projektna dokumentacija je shranjena v direktoriju [`docs/`](docs/).
 - [Wireframes](docs/06-wireframes.md)
 - [Arhitekturne odločitve (ADR)](docs/adr/)
 - [Specifikacija 001 – Priljubljeni izleti](docs/specs/001-priljubljeni-izleti/spec.md)
+- [Specifikacija 002 – Predvideni stroški izleta](docs/specs/002-predvideni-stroski-izleta/spec.md)
 
 ## Struktura projekta
 

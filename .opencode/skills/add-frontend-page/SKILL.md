@@ -41,6 +41,8 @@ function belongs in the service layer.
 5. Keep UI copy in English, matching the current application.
 6. Make interactive controls real `<button>`/`<Link>` elements and add
    `aria-label` when the visible label is only an icon.
+7. Format money with `Intl.NumberFormat` using the expense currency, and label
+   estimates as estimates (never imply a payment or a converted total).
 
 ## 4. Routing and navigation
 

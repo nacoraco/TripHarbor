@@ -1,16 +1,20 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   addTripFavorite,
+  createTripExpense,
+  deleteTripExpense,
   getAdminStats,
   getMyFavorites,
   getMyTrips,
   getTripById,
+  getTripExpenses,
   getTripFavoriteStatus,
   getTrips,
   joinTrip,
   login,
   register,
   removeTripFavorite,
+  updateTripExpense,
 } from '../src/services/api'
 
 function mockFetch(data: unknown, ok = true, status = 200) {
@@ -205,5 +209,52 @@ describe('API client', () => {
     expect(String(removeUrl)).toContain('/api/trips/trip-1/favorites')
     expect(removeOptions.method).toBe('DELETE')
     expect(removeOptions.headers.Authorization).toBe('Bearer stored-token')
+  })
+
+  it('loads trip expenses without authentication', async () => {
+    const fetchMock = mockFetch({
+      data: { expenses: [], totals: [] },
+    })
+
+    await getTripExpenses('trip/1')
+
+    const [url, options] = fetchMock.mock.calls[0]
+
+    expect(String(url)).toContain('/api/trips/trip%2F1/expenses')
+    expect(options.headers.Authorization).toBeUndefined()
+  })
+
+  it('creates, updates and deletes trip expenses with the token', async () => {
+    sessionStorage.setItem('tripharbor_token', 'stored-token')
+    const fetchMock = mockFetch({ message: 'ok' })
+
+    await createTripExpense('trip-1', {
+      description: 'Bus',
+      amount: 100,
+      currency: 'EUR',
+    })
+    await updateTripExpense('trip-1', 'expense-1', { amount: 120 })
+    await deleteTripExpense('trip-1', 'expense-1')
+
+    const [createUrl, createOptions] = fetchMock.mock.calls[0]
+    const [updateUrl, updateOptions] = fetchMock.mock.calls[1]
+    const [deleteUrl, deleteOptions] = fetchMock.mock.calls[2]
+
+    expect(String(createUrl)).toContain('/api/trips/trip-1/expenses')
+    expect(createOptions.method).toBe('POST')
+    expect(createOptions.headers.Authorization).toBe('Bearer stored-token')
+    expect(JSON.parse(createOptions.body).currency).toBe('EUR')
+
+    expect(String(updateUrl)).toContain(
+      '/api/trips/trip-1/expenses/expense-1'
+    )
+    expect(updateOptions.method).toBe('PATCH')
+    expect(updateOptions.headers.Authorization).toBe('Bearer stored-token')
+
+    expect(String(deleteUrl)).toContain(
+      '/api/trips/trip-1/expenses/expense-1'
+    )
+    expect(deleteOptions.method).toBe('DELETE')
+    expect(deleteOptions.headers.Authorization).toBe('Bearer stored-token')
   })
 })

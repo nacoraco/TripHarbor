@@ -30,6 +30,9 @@ Follow the existing modular-monolith pattern; do not introduce a new framework.
    - unexpected: `next(error)` inside `try/catch`.
 7. Never expose password hashes, tokens or other users' rows.
 8. Add an index or unique constraint for every lookup/duplicate rule.
+9. For money use `Decimal(10,2)` in Prisma, convert to a JSON number with at
+   most two decimals in the response, and group totals by currency; never add
+   different currencies without an explicit conversion rule.
 
 ## 3. Example skeleton
 
