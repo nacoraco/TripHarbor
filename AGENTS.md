@@ -86,6 +86,9 @@ izvesti (npr. ni baze), tega ne skrivaj – napiši, kaj ni bilo preverjeno.
   Odgovori naj bodo oblike `{ data }` oziroma `{ message, data }`.
 - Prisma: modeli v `PascalCase`, polja v `camelCase`, stolpci v `snake_case`
   prek `@map`, ID-ji `uuid`, indeksi in `@@map` po vzoru obstoječe sheme.
+- Denarne vrednosti: v Prismi `Decimal(10,2)`, v API-odgovoru JSON število z
+  največ dvema decimalkama; vsote grupiraj po valuti in ne pretvarjaj valut
+  brez izrecne zahteve.
 - Frontend: funkcijske komponente, Tailwind razredi, ikone iz `lucide-react`,
   API klici v `src/services/api.ts`, žeton iz `sessionStorage`
   (`tripharbor_token`). Vsaka stran naj ima stanja loading/error/empty.
