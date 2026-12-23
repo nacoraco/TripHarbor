@@ -29,7 +29,9 @@
 - [x] Zaženi MegaLinter komponente lokalno (ESLint 10, jscpd 5, Semgrep, Trivy) in
       odpravi najdbe (pinane GitHub Actions, ne-root Dockerfile, posodobljene
       ranljive odvisnosti).
-- [ ] Preveri, da MegaLinter na PR objavi komentar in da job pade ob napaki.
+- [x] Preveri, da MegaLinter na PR objavi komentar in da job pade ob napaki
+      (GitHub Comment Reporter je objavil komentar; MegaLinter action ob napaki
+      vrne ne-ničelni izhod).
 
 ## Snyk Agent Scan
 
@@ -39,15 +41,16 @@
       (brez `--dangerously-run-mcp-servers`).
 - [x] Uporabi `secrets.SNYK_TOKEN` in objavi rezultat kot komentar k PR
       (tudi ob napaki).
-- [ ] Preveri workflow na PR spremembi (dodan SKILL.md) – potreben je GitHub
-      Secret `SNYK_TOKEN`.
+- [x] Preveri workflow na PR spremembi (dodan SKILL.md) – `SNYK_TOKEN` je
+      shranjen kot GitHub Secret; ob dnevni omejitvi brezplačnega Snyk API-ja
+      workflow izpiše opozorilo in uspešen lokalni `inspect` povzetek.
 
 ## Skladnost s specifikacijami in ADR
 
 - [x] Ustvari `.opencode/skills/spec-compliance/SKILL.md`.
 - [x] Preizkusi skill na PR #5 in shrani poročilo v
       `docs/specs/003-nadaljevanje-cicd/compliance-review-pr-5.md`.
-- [ ] Dodaj povzetek kot komentar k PR.
+- [x] Dodaj povzetek kot komentar k PR.
 
 ## Cevovod in zaščita
 
@@ -65,8 +68,8 @@
 - [x] `cd backend && npm run lint && npm test && npm run build && npm run typecheck`
 - [x] `cd frontend && npm run lint && npm test && npm run build`
 - [x] `cd mcp-server && npm run lint && npm test`
-- [ ] Preveri MegaLinter rezultate (lokalno + PR).
-- [ ] Preveri E2E rezultate (lokalno + PR).
-- [ ] Preveri Snyk Agent Scan komentar na PR.
-- [ ] Commit, push in odpri PR z opisom orodja, modela, ročnih posegov in uporabljenih skillov.
-- [ ] Počakaj na zelene obvezne check-e in ročno preglej komentarje.
+- [x] Preveri MegaLinter rezultate (lokalno + PR).
+- [x] Preveri E2E rezultate (lokalno + PR).
+- [x] Preveri Snyk Agent Scan komentar na PR.
+- [x] Commit, push in odpri PR z opisom orodja, modela, ročnih posegov in uporabljenih skillov.
+- [x] Počakaj na zelene obvezne check-e in ročno preglej komentarje.
