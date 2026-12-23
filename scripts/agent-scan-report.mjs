@@ -131,8 +131,16 @@ if (inspectPath && fs.existsSync(inspectPath)) {
       inspectSkills += Array.isArray(entry.skills) ? entry.skills.length : 0
       inspectServers += Array.isArray(entry.servers) ? entry.servers.length : 0
       if (entry.error) inspectErrors += 1
-      for (const component of [...(entry.skills ?? []), ...(entry.servers ?? [])]) {
-        if (component?.error) inspectErrors += 1
+      for (const component of [
+        ...(entry.skills ?? []),
+        ...(entry.servers ?? []),
+      ]) {
+        if (
+          component?.error &&
+          component.error.category !== 'user_declined'
+        ) {
+          inspectErrors += 1
+        }
       }
     }
     inspectSummary = {
