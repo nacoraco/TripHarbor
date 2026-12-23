@@ -1,33 +1,25 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "servers": {
-      "playwright": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@playwright/mcp@latest",
-          "--headless",
-          "--browser",
-          "chrome",
-          "--isolated"
-        ],
-        "cwd": ".",
-        "timeout": {
-          "startup": 120000,
-          "catalog": 60000
-        }
-      },
-      "tripharbor": {
-        "type": "local",
-        "command": ["node", "dist/index.js"],
-        "cwd": "mcp-server",
-        "timeout": {
-          "startup": 30000,
-          "catalog": 30000
-        }
-      }
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--browser",
+        "chrome",
+        "--isolated"
+      ],
+      "cwd": ".",
+      "timeout": 120000
+    },
+    "tripharbor": {
+      "type": "local",
+      "command": ["node", "dist/index.js"],
+      "cwd": "mcp-server",
+      "timeout": 30000
     }
   },
   "formatter": {

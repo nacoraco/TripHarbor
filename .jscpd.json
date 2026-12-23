@@ -1,0 +1,22 @@
+{
+  "threshold": 3,
+  "minTokens": 80,
+  "reporters": ["console", "html", "markdown"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "**/megalinter-reports/**",
+    "**/.git/**",
+    "**/package-lock.json",
+    "**/playwright-results.json",
+    "**/*.md",
+    "**/*.svg",
+    "**/*.png",
+    "**/resources/**",
+    "frontend/src/assets/**"
+  ]
+}

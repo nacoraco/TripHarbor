@@ -1,0 +1,38 @@
+rules:
+  - id: agent-shortcut-empty-catch
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Empty catch block silently swallows errors. Handle the error, log it, or
+      rethrow it instead of leaving an empty catch.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              try { ... } catch ($ERR) { }
+          - pattern: |
+              try { ... } catch { }
+
+  - id: agent-shortcut-not-implemented
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Unfinished implementation detected (NotImplementedError or "not
+      implemented"/"TODO" error). Implement the behavior before merging.
+    patterns:
+      - pattern-either:
+          - pattern: throw new NotImplementedError(...)
+          - pattern: new NotImplementedError(...)
+          - patterns:
+              - pattern: throw new $ERR($MSG, ...)
+              - metavariable-regex:
+                  metavariable: $MSG
+                  regex: '(?i).*(not implemented|notimplemented|todo|fixme).*'
+
+  - id: agent-shortcut-skipped-or-focused-tests
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Skipped or focused test (test.skip, it.only, describe.skip, xit, fit,
+      ...). Remove the skip/only before merging.
+    pattern-regex: >-
+      (?:\b(?:test|it|describe)\.(?:skip|only)\s*\(|\b(?:xit|fit|xdescribe|fdescribe)\s*\()

@@ -1,0 +1,154 @@
+---
+name: Snyk Agent Scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/SKILL.md'
+      - '.opencode/**'
+      - 'opencode.json'
+      - 'AGENTS.md'
+      - '**/.mcp.json'
+      - '.github/mcp.json'
+      - 'backend/.agents/**'
+      - 'backend/.claude/**'
+      - 'backend/.cursor/**'
+      - 'backend/.devin/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snyk-agent-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-scan:
+    name: Snyk Agent Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      UV_PYTHON: '3.12'
+      SNYK_AGENT_SCAN_VERSION: '0.7.5'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          python-version: ${{ env.UV_PYTHON }}
+          enable-cache: false
+
+      - name: Run Snyk Agent Scan on explicit agent paths
+        id: scan
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          paths=()
+          for p in \
+            .opencode/skills \
+            backend/.agents/skills \
+            backend/.claude/skills \
+            backend/.cursor/skills \
+            backend/.devin/skills \
+            opencode.json; do
+            if [ -e "$p" ]; then
+              paths+=("$p")
+            fi
+          done
+          echo "Scanning paths: ${paths[*]}"
+
+          # Do not pass --dangerously-run-mcp-servers (MCP stdio servers must not
+          # start automatically on pull requests). --ci is therefore not used,
+          # because Agent Scan requires that flag together with --ci. Instead we
+          # evaluate its JSON output in scripts/agent-scan-report.mjs.
+          set +e
+          uvx "snyk-agent-scan@${SNYK_AGENT_SCAN_VERSION}" scan --json "${paths[@]}" \
+            > snyk-agent-scan-report.json 2> snyk-agent-scan-stderr.log
+          scan_exit=$?
+          set -e
+
+          echo "scan_exit=${scan_exit}" >> "$GITHUB_OUTPUT"
+
+      - name: Re-run report evaluation for gating
+        id: report
+        if: always()
+        run: |
+          set +e
+          SCAN_EXIT_CODE="${{ steps.scan.outputs.scan_exit }}" \
+          SCAN_STDERR_PATH="snyk-agent-scan-stderr.log" \
+          node scripts/agent-scan-report.mjs \
+            snyk-agent-scan-report.json snyk-agent-scan-summary.md
+          eval_exit=$?
+          set -e
+          echo "eval_exit=${eval_exit}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Snyk Agent Scan report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: snyk-agent-scan-report
+          path: |
+            snyk-agent-scan-report.json
+            snyk-agent-scan-stderr.log
+            snyk-agent-scan-summary.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Comment Snyk Agent Scan result on pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          SCAN_OUTCOME: ${{ steps.scan.outcome }}
+          REPORT_EXIT: ${{ steps.report.outputs.eval_exit }}
+        with:
+          script: |
+            const fs = require('fs')
+            const marker = '<!-- tripharbor-agent-scan -->'
+            let summary = ''
+            try {
+              summary = fs.readFileSync('snyk-agent-scan-summary.md', 'utf8').trim()
+            } catch {
+              summary = `## ❌ Snyk Agent Scan failed\n\nScan step outcome: ${process.env.SCAN_OUTCOME ?? 'unknown'}. Summary file was not produced.`
+            }
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+            const body = [
+              marker,
+              summary,
+              '',
+              `[Workflow run](${runUrl}) · [Report artifact](${runUrl})`,
+            ].join('\n')
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            })
+            const existing = comments.find((comment) => comment.body?.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              })
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              })
+            }
+
+      - name: Fail when Snyk Agent Scan found risks or failures
+        if: always() && steps.report.outputs.eval_exit != '0'
+        run: |
+          echo "Snyk Agent Scan check failed."
+          exit 1
