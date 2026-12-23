@@ -162,9 +162,14 @@ preizkus na PR #5.
     (upošteva `scan_path_responses`, zavrne ob tveganjih/operativnih napakah,
     zavrnjene MCP strežnike `user_declined` pa šteje kot pričakovano stanje);
   - `SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}`;
+  - pred analizo se izvede tudi lokalni `inspect --json` (brez API klica), da
+    komentar vedno prikaže število odkritih skillov in MCP strežnikov;
   - rezultat se shrani v artefakt in objavi/posodobi kot komentar na PR z oznako
-    `<!-- tripharbor-agent-scan -->`; če scan ali ocena pade, job pade, komentar
-    pa vsebuje povzetek in povezavo do artefakta;
+    `<!-- tripharbor-agent-scan -->`; ob tveganjih ali operativnih napakah job
+    pade. Če Snyk javi samo dnevno omejitev brezplačnega API-ja
+    (`analysis_error`, »Daily usage limit«), se to v komentarju izpiše kot
+    opozorilo skupaj z uspešnim lokalnim `inspect` povzetkom, job pa ne pade
+    (omogoča uporabo brezplačnega računa);
   - `opencode.json` uporablja neposredno mapo `mcp.<ime>` (združljivo z
     OpenCode in Snyk Agent Scanom), brez skrivnosti.
 

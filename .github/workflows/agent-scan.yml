@@ -44,6 +44,31 @@ jobs:
           python-version: ${{ env.UV_PYTHON }}
           enable-cache: false
 
+      - name: Run local Snyk Agent Scan component discovery
+        id: inspect
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          paths=()
+          for p in \
+            .opencode/skills \
+            backend/.agents/skills \
+            backend/.claude/skills \
+            backend/.cursor/skills \
+            backend/.devin/skills \
+            opencode.json; do
+            if [ -e "$p" ]; then
+              paths+=("$p")
+            fi
+          done
+          echo "Inspecting paths: ${paths[*]}"
+          set +e
+          uvx "snyk-agent-scan@${SNYK_AGENT_SCAN_VERSION}" inspect --json "${paths[@]}" \
+            > snyk-agent-scan-inspect.json 2> snyk-agent-scan-inspect-stderr.log
+          inspect_exit=$?
+          set -e
+          echo "inspect_exit=${inspect_exit}" >> "$GITHUB_OUTPUT"
+
       - name: Run Snyk Agent Scan on explicit agent paths
         id: scan
         continue-on-error: true
@@ -75,12 +100,13 @@ jobs:
 
           echo "scan_exit=${scan_exit}" >> "$GITHUB_OUTPUT"
 
-      - name: Re-run report evaluation for gating
+      - name: Evaluate Snyk Agent Scan report
         id: report
         if: always()
         run: |
           set +e
           SCAN_EXIT_CODE="${{ steps.scan.outputs.scan_exit }}" \
+          SCAN_INSPECT_PATH="snyk-agent-scan-inspect.json" \
           SCAN_STDERR_PATH="snyk-agent-scan-stderr.log" \
           node scripts/agent-scan-report.mjs \
             snyk-agent-scan-report.json snyk-agent-scan-summary.md
@@ -94,6 +120,7 @@ jobs:
         with:
           name: snyk-agent-scan-report
           path: |
+            snyk-agent-scan-inspect.json
             snyk-agent-scan-report.json
             snyk-agent-scan-stderr.log
             snyk-agent-scan-summary.md
