@@ -23,3 +23,6 @@ Za novo odločitev se uporabi [predlogo](adr-template.md). Če se odločitev spr
 - [0015 – Priljubljeni izleti v ločeni tabeli](0015-priljubljeni-izleti-locena-tabela.md)
 - [0016 – Predvideni stroški izleta v ločeni tabeli](0016-predvideni-stroski-locena-tabela.md)
 - [0017 – MCP strežnik za dostop agenta do aplikacije](0017-mcp-streznik-za-agenta.md)
+- [0018 – Playwright za E2E teste v CI/CD](0018-playwright-e2e-testi.md)
+- [0019 – MegaLinter kot vrata kakovosti in varnosti](0019-megalinter-kakovost-in-varnost.md)
+- [0020 – Varnost agentskih konfiguracij in preverjanje skladnosti](0020-varnost-agentskih-konfiguracij-in-skladnost.md)

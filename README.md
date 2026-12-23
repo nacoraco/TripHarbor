@@ -17,11 +17,21 @@ TripHarbor je spletna aplikacija za odkrivanje, načrtovanje in organizacijo sku
 
 [![CI/CD](https://github.com/nacoraco/TripHarbor/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/nacoraco/TripHarbor/actions/workflows/ci-cd.yml)
 
-- **Javna aplikacija:** https://nacoraco.github.io/TripHarbor/
-- **Backend API:** https://tripharbor-api.onrender.com/api/health
-- **Produkcijska baza:** Render Postgres (free)
+Cevovod GitHub Actions se zažene ob pull requestu in ob pushu na `main`:
 
-Cevovod GitHub Actions se zažene ob pull requestu in ob pushu na `main`. Jobi `lint`, `build` in `test` preverijo kakovost kode, zgradijo frontend/backend ter zaženejo teste s poročilom o pokritosti. Job `deploy` se izvede samo ob pushu na `main`, ko uspejo vsi prejšnji jobi, in uporabi artefakte gradnje za GitHub Pages ter produkcijsko sliko backenda.
+- jobi `lint`, `build`, `test` in `e2e` preverijo kakovost kode, zgradijo
+  frontend/backend, poženejo enotske/integracijske teste s poročilom o pokritosti
+  ter 5 Playwright E2E testov v brskalniku; ob padcu E2E testa se videoposnetek
+  naloži kot artefakt `playwright-videos` in poveže v komentarju PR;
+- workflow `MegaLinter` se zažene ob PR v `main` in preverja spremenjeno kodo z
+  ESLint linterji, jscpd, Semgrep (varnostna pravila in pravila za agentske
+  bližnjice) ter Trivy; rezultati so v komentarju PR in artefaktu;
+- workflow `Snyk Agent Scan` se zažene ob PR v `main` le, če se spremenijo
+  agentske/MCP datoteke, in rezultat doda kot komentar PR (zahteva GitHub Secret
+  `SNYK_TOKEN`; MCP strežniki se samodejno ne zaženejo);
+- job `deploy` se izvede samo ob pushu na `main`, ko uspejo vsi prejšnji jobi in
+  je spremenljivka `DEPLOY_ENABLED` enaka `true`. Javno gostovanje je trenutno
+  onemogočeno (`DEPLOY_ENABLED=false`), zato se uporablja lokalni zagon.
 
 ## Lokalni zagon
 
@@ -125,6 +135,46 @@ npm test
 npm run test:coverage
 ```
 
+### 7. E2E testi in MegaLinter
+
+E2E testi uporabljajo Playwright v `frontend/e2e/` in ločeno PostgreSQL bazo.
+Za lokalni zagon pripravi bazo (npr. Docker container
+`postgres:17-alpine` na portu `5434` z bazo `tripharbor_e2e`), izvedi migracije,
+seed in build:
+
+```bash
+# backend (DATABASE_URL kaže na lokalno testno bazo, npr. localhost:5434)
+cd backend
+npx prisma migrate deploy
+npm run e2e:seed
+npm run build
+
+# frontend
+cd ../frontend
+npx playwright install chromium
+VITE_API_URL=http://localhost:3000 npm run build
+FRONTEND_URL=http://localhost:4173 \
+  DATABASE_URL="postgresql://tripharbor_user:tripharbor@localhost:5434/tripharbor_e2e?schema=public" \
+  JWT_SECRET="tripharbor-e2e-jwt-secret-at-least-32-characters" \
+  npm run test:e2e
+```
+
+Playwright samodejno zažene backend (`npm run start`) in `vite preview` na
+portu `4173`; ob neuspelem testu shrani videoposnetek v
+`frontend/test-results/`. V CI se ob neuspehu video naloži kot artefakt in
+poveže v komentar PR.
+
+MegaLinter lahko zaženeš lokalno z Dockerjem (celotna baza):
+
+```bash
+docker run --rm -v "$PWD:/tmp/lint" \
+  -e VALIDATE_ALL_CODEBASE=true \
+  ghcr.io/oxsecurity/megalinter:v10
+```
+
+Konfiguracija je v `.mega-linter.yml`, `.jscpd.json`, `eslint.config.mjs` in
+`.github/linters/semgrep/agent-shortcuts.yml`.
+
 
 ## Agentno programiranje
 
@@ -160,13 +210,19 @@ zamenjate v OpenCode ali z ukazom `/models`.
 | `.opencode/skills/add-frontend-page/SKILL.md` | postopek za novo React stran, routing, API in teste |
 | `.opencode/skills/write-adr/SKILL.md` | postopek za zapis arhitekturne odločitve |
 | `.opencode/skills/tripharbor-mcp/SKILL.md` | postopek za uporabo MCP strežnika `tripharbor` |
+| `.opencode/skills/spec-compliance/SKILL.md` | navodila za pregled skladnosti sprememb PR s specifikacijami in ADR-ji |
 | `scripts/lint-changed.mjs` | zažene `oxlint --fix` na urejeni datoteki (formatter hook) |
+| `scripts/agent-scan-report.mjs` | ovrednoti JSON izhod Snyk Agent Scana in pripravi povzetek za PR |
 | `mcp-server/` | MCP strežnik z orodji in virom za dostop do API-ja |
 | `mcp-server/README.md` | zagon, orodja, vir, primer uporabe in varnost |
 | `docs/specs/001-priljubljeni-izleti/` | specifikacija, načrt in naloge za US-11 |
 | `docs/specs/002-predvideni-stroski-izleta/` | specifikacija, načrt in naloge za US-14 |
+| `docs/specs/003-nadaljevanje-cicd/` | specifikacija, načrt, naloge in preizkus skilla za nadaljevanje CI/CD |
 | `docs/adr/0015-priljubljeni-izleti-locena-tabela.md` | odločitev o podatkovnem modelu priljubljenih |
 | `docs/adr/0016-predvideni-stroski-locena-tabela.md` | odločitev o podatkovnem modelu stroškov |
+| `docs/adr/0018-playwright-e2e-testi.md` | odločitev o Playwright E2E testih v CI/CD |
+| `docs/adr/0019-megalinter-kakovost-in-varnost.md` | odločitev o MegaLinterju, Semgrepu in Trivyju |
+| `docs/adr/0020-varnost-agentskih-konfiguracij-in-skladnost.md` | odločitev o Snyk Agent Scanu in skillu za skladnost |
 | `docs/05-uporabniske-zgodbe.md` | vir uporabniških zgodb in kriterijev sprejemljivosti |
 
 ### Varnost in povratne informacije
@@ -181,6 +237,11 @@ zamenjate v OpenCode ali z ukazom `/models`.
 - Pred oddajo mora agent zagnati `npm run lint` in `npm test` v `backend/`,
   `frontend/` in `mcp-server/`; rezultati so del istega GitHub Actions cevovoda
   kot prej.
+- MegaLinter v PR preverja kakovost, podvajanje in varnost; ne izklapljaj
+  obveznih linterjev brez utemeljitve. Snyk Agent Scan zahteva GitHub Secret
+  `SNYK_TOKEN` in ne zažene MCP strežnikov samodejno.
+- Za pregled skladnosti sprememb s specifikacijami in ADR-ji uporabi skill
+  `spec-compliance`.
 
 ### Razvoj po specifikacijskem toku
 
@@ -222,6 +283,7 @@ Projektna dokumentacija je shranjena v direktoriju [`docs/`](docs/).
 - [Arhitekturne odločitve (ADR)](docs/adr/)
 - [Specifikacija 001 – Priljubljeni izleti](docs/specs/001-priljubljeni-izleti/spec.md)
 - [Specifikacija 002 – Predvideni stroški izleta](docs/specs/002-predvideni-stroski-izleta/spec.md)
+- [Specifikacija 003 – Nadaljevanje CI/CD](docs/specs/003-nadaljevanje-cicd/spec.md)
 
 ## Struktura projekta
 

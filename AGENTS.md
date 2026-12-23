@@ -11,7 +11,9 @@ Sestavljata jo ločena frontend in backend aplikacija ter PostgreSQL baza.
 - `backend/` – Node.js, Express 5, TypeScript, Prisma ORM, PostgreSQL
 - `mcp-server/` – uradni MCP TypeScript SDK, orodja in vir za dostop do API-ja
 - `docs/` – projektna dokumentacija, ADR-ji, wireframes in specifikacije
-- `.github/workflows/ci-cd.yml` – lint, build, test in deploy cevovod
+- `.github/workflows/ci-cd.yml`, `.github/workflows/mega-linter.yml`,
+  `.github/workflows/agent-scan.yml` – lint, build, test, E2E, MegaLinter,
+  Snyk Agent Scan in deploy cevovod
 
 ## Namestitev in zagon
 
@@ -53,7 +55,13 @@ cd ../frontend
 npm run lint
 npm test                      # ali npm run test:coverage
 npm run build
+npm run test:e2e              # Playwright E2E (glej spodaj)
 ```
+
+E2E testi potrebujejo ločeno PostgreSQL bazo (`DATABASE_URL`, npr. lokalni
+container na portu 5434), migracije, `npm run e2e:seed` in build backenda ter
+frontenda z `VITE_API_URL=http://localhost:3000`. Podrobnosti so v
+`README.md` in `frontend/playwright.config.ts`.
 
 **Pravilo:** pred vsako oddajo spremembe (commit/PR) poženi `lint` in teste v
 vseh paketih. Če si spreminjal Prismo, pred tem zaženi `npx prisma generate`.
@@ -130,6 +138,12 @@ izvajaj `prisma migrate reset` ali `git push --force`.
   so samo v `mcp-server/.env` ali okoljskih spremenljivkah; ne commitaj jih.
 - Skrivnosti (GitHub token, gesla, API ključi) naj bodo v okoljskih
   spremenljivkah, nikoli v `opencode.json` ali committanih datotekah.
+- MegaLinter (`.mega-linter.yml`, `eslint.config.mjs`, `.jscpd.json`,
+  `.github/linters/semgrep/`): ne izklapljaj obveznih preverjanj kakovosti,
+  podvajanja in varnosti brez utemeljitve.
+- Snyk Agent Scan se zažene ob spremembi agentskih datotek; `SNYK_TOKEN` je
+  GitHub Secret, MCP strežnikov v PR pregledu ne zaganjaj samodejno
+  (`--dangerously-run-mcp-servers` je prepovedan).
 
 ## Skills
 
@@ -139,7 +153,9 @@ Pred ponavljajočim se postopkom naloži ustrezen skill iz `.opencode/skills/`:
 - `add-frontend-page` – nova stran/komponenta, routing in API integracija,
 - `write-adr` – zapis arhitekturne odločitve,
 - `tripharbor-mcp` – iskanje izletov, podrobnosti, priljubljeni in prijave
-  prek MCP strežnika `tripharbor`.
+  prek MCP strežnika `tripharbor`,
+- `spec-compliance` – pregled sprememb PR glede na specifikacije, uporabniške
+  zgodbe in ADR-je (povzetek z odstopanji in predlaganimi popravki).
 
 ## PR
 

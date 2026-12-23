@@ -1,0 +1,59 @@
+---
+# MegaLinter configuration for TripHarbor.
+# Only changed or edited files are analyzed on pull requests.
+VALIDATE_ALL_CODEBASE: false
+IGNORE_GITIGNORED_FILES: true
+APPLY_FIXES: none
+PRINT_ALPACA: false
+SHOW_ELAPSED_TIME: true
+REPORT_OUTPUT_FOLDER: megalinter-reports
+GITHUB_COMMENT_REPORTER: true
+
+ENABLE_LINTERS:
+  - JAVASCRIPT_ES
+  - TYPESCRIPT_ES
+  - TSX_ESLINT
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# ESLint (shared flat config for JS, TS and TSX)
+JAVASCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+TYPESCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+TSX_ESLINT_CONFIG_FILE: eslint.config.mjs
+
+# Semgrep security rules for the TripHarbor stack plus project-specific
+# rules for common agent shortcuts.
+REPOSITORY_SEMGREP_RULESETS:
+  - p/typescript
+  - p/javascript
+  - p/react
+  - p/expressjs
+  - p/nodejs
+  - p/owasp-top-ten
+  - p/jwt
+  - p/xss
+  - p/sql-injection
+  - .github/linters/semgrep
+REPOSITORY_SEMGREP_ARGUMENTS:
+  - "--metrics=off"
+
+# Trivy scans dependency lockfiles (frontend, backend, mcp-server) for known
+# vulnerabilities; exclude local install/build/report directories.
+REPOSITORY_TRIVY_ARGUMENTS:
+  - "--timeout"
+  - "15m"
+  - "--skip-dirs"
+  - "**/node_modules"
+  - "--skip-dirs"
+  - "**/dist"
+  - "--skip-dirs"
+  - "**/build"
+  - "--skip-dirs"
+  - "**/coverage"
+  - "--skip-dirs"
+  - "**/playwright-report"
+  - "--skip-dirs"
+  - "**/test-results"
+  - "--skip-dirs"
+  - "**/megalinter-reports"

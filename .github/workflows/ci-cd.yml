@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -53,10 +53,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -79,7 +79,7 @@ jobs:
         run: npm run build
 
       - name: Upload backend build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: backend-dist
           path: backend/dist
@@ -99,27 +99,27 @@ jobs:
           cp dist/index.html dist/404.html
 
       - name: Upload frontend build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: frontend-dist
           path: frontend/dist
           if-no-files-found: error
 
       - name: Set up Docker Buildx
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-        uses: docker/setup-buildx-action@v3
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Log in to GitHub Container Registry
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-        uses: docker/login-action@v3
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push backend image
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-        uses: docker/build-push-action@v6
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: ./backend
           push: true
@@ -152,10 +152,10 @@ jobs:
       JWT_SECRET: tripharbor-ci-jwt-secret-at-least-32-characters
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -177,7 +177,7 @@ jobs:
 
       - name: Upload backend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: backend-coverage
           path: backend/coverage
@@ -193,15 +193,209 @@ jobs:
 
       - name: Upload frontend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: frontend-coverage
           path: frontend/coverage
           if-no-files-found: warn
 
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tripharbor_user
+          POSTGRES_PASSWORD: tripharbor_test_password
+          POSTGRES_DB: tripharbor_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tripharbor_user -d tripharbor_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tripharbor_user:tripharbor_test_password@localhost:5432/tripharbor_e2e?schema=public
+      JWT_SECRET: tripharbor-ci-jwt-secret-at-least-32-characters
+      FRONTEND_URL: http://localhost:4173
+      PORT: 3000
+      CI: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: backend
+        run: npx prisma generate
+
+      - name: Apply database migrations
+        working-directory: backend
+        run: npx prisma migrate deploy
+
+      - name: Build backend
+        working-directory: backend
+        run: npm run build
+
+      - name: Seed E2E data
+        working-directory: backend
+        run: npm run e2e:seed
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend for E2E
+        working-directory: frontend
+        env:
+          VITE_API_URL: http://localhost:3000
+          VITE_BASE_PATH: /
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        id: e2e
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload videos of failed E2E tests
+        id: upload-videos
+        if: steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-videos
+          path: frontend/test-results
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Comment E2E results on pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+          VIDEO_ARTIFACT_URL: ${{ steps.upload-videos.outputs.artifact-url }}
+        with:
+          script: |
+            const fs = require('fs')
+            const path = require('path')
+            const marker = '<!-- tripharbor-e2e-report -->'
+            const failed = process.env.E2E_OUTCOME !== 'success'
+            let results = null
+            try {
+              results = JSON.parse(
+                fs.readFileSync('frontend/playwright-results.json', 'utf8')
+              )
+            } catch {
+              results = null
+            }
+
+            const stats = results?.stats ?? {}
+            const failedTests = []
+            function collectFailed(suite) {
+              for (const spec of suite.specs ?? []) {
+                if (spec.ok === false) {
+                  const file = suite.file ?? spec.file ?? ''
+                  failedTests.push(file ? `${spec.title} (${file})` : spec.title)
+                }
+              }
+              for (const child of suite.suites ?? []) collectFailed(child)
+            }
+            for (const suite of results?.suites ?? []) collectFailed(suite)
+
+            function listVideos(dir) {
+              if (!fs.existsSync(dir)) return []
+              const videos = []
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name)
+                if (entry.isDirectory()) videos.push(...listVideos(full))
+                else if (entry.name.endsWith('.webm')) videos.push(full)
+              }
+              return videos
+            }
+            const videos = failed ? listVideos('frontend/test-results') : []
+
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+            const lines = []
+            lines.push(marker)
+            lines.push(`## ${failed ? '❌' : '✅'} E2E tests ${failed ? 'failed' : 'passed'}`)
+            lines.push('')
+            if (results) {
+              lines.push(`- Passed: **${stats.expected ?? 0}**`)
+              lines.push(`- Failed: **${stats.unexpected ?? 0}**`)
+              lines.push(`- Skipped: **${stats.skipped ?? 0}**`)
+              lines.push(`- Duration: ${((results.stats?.duration ?? 0) / 1000).toFixed(1)} s`)
+            } else {
+              lines.push('Playwright did not produce a results file. Check the workflow log for setup errors.')
+            }
+            if (failedTests.length > 0) {
+              lines.push('')
+              lines.push('### Failed tests')
+              for (const test of failedTests) lines.push(`- ${test}`)
+            }
+            if (failed) {
+              lines.push('')
+              lines.push('### Failed test videos')
+              if (videos.length > 0) {
+                lines.push(`Uploaded ${videos.length} video(s) in artifact **playwright-videos**:`)
+                for (const video of videos) lines.push(`- \`${video.split(path.sep).join('/')}\``)
+              } else {
+                lines.push('Artifact **playwright-videos** was requested (see the workflow run).')
+              }
+              if (process.env.VIDEO_ARTIFACT_URL) {
+                lines.push('')
+                lines.push(`[Download video artifact](${process.env.VIDEO_ARTIFACT_URL})`)
+              }
+            }
+            lines.push('')
+            lines.push(`[View workflow run](${runUrl})`)
+            const body = lines.join('\n')
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            })
+            const existing = comments.find((comment) => comment.body?.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              })
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              })
+            }
+
   deploy:
     name: deploy
-    needs: [lint, build, test]
+    needs: [lint, build, test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment:
@@ -223,13 +417,13 @@ jobs:
           test -n "$RENDER_DEPLOY_HOOK_URL" || (echo "Missing RENDER_DEPLOY_HOOK_URL production secret." && exit 1)
 
       - name: Download frontend build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: frontend-dist
           path: frontend-dist
 
       - name: Download backend build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: backend-dist
           path: backend-dist
@@ -240,16 +434,16 @@ jobs:
           test -f backend-dist/server.js
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: frontend-dist
 
       - name: Deploy frontend to GitHub Pages
         id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
       - name: Trigger backend deploy on Render
         env:
